@@ -1,0 +1,78 @@
+SIMULACIÓN DLC | Avance 2 | Ejecución desde MATLAB
+Extraer el ZIP en una carpeta con permisos de escritura y abrirla en MATLAB.
+
+1. Ejecutar iniciar_DLC
+   Simula el PID en E1, E2 y E3. Se abre el modelo y se crean figuras, CSV
+   y metricas.csv en una carpeta nueva. Doble clic en los dos subsistemas
+   para ver la lógica del PID y la red de balances. Pulsar Run manualmente
+   repite E1. Los demás casos se aplican temporalmente por SimulationInput.
+   Para ver resultados dentro del modelo, abrir los Scope y pulsar Run.
+
+2. Ejecutar iniciar_DLC('paralelo') para comparar PID y MPC en el mismo
+   diagrama. Requiere además Control System Toolbox y Model Predictive
+   Control Toolbox. No usa parsim ni Parallel Computing Toolbox.
+   Cada rama contiene su propia planta y su propio retardo. Los dos Scope
+   superiores del comparador muestran PID primero y MPC segundo.
+   En E2 se simula el MPC sin perturbaciones medidas y con ellas (E2_MD).
+   La segunda variante conoce la carga actual y la entrada efectiva.
+   El PID sólo mide Tj. El script mpc_del_grupo conserva las secciones
+   1 a 3 del script de diseño del grupo. No se ejecuta el script original.
+   El objeto MPC queda en el workspace con nombre propio. Para volver a abrir
+   el modelo generado en otra sesión, usar la instrucción impresa en consola.
+
+3. Esta edición genera DLC_PID_R2025b.slx directamente con Simulink.
+   En la primera ejecución, iniciar_DLC construye el modelo. Luego lo reutiliza.
+   Para reconstruirlo sin sobrescribir cambios, usar iniciar_DLC('recrear').
+   La nueva copia se guarda con un sufijo. Los siguientes inicios normales
+   siguen usando DLC_PID_R2025b.slx. El paquete no requiere abrir el archivo
+   original de la versión R2026a. No se ha ejecutado aquí en MATLAB.
+   Si ya tienes otro paquete, usa una carpeta nueva y comprueba con
+   which iniciar_DLC que MATLAB esté utilizando esta edición.
+
+Señales y parámetros
+   Planta del grupo (Planta_DLC_No_Lineal y Diseno_control_MPC.m).
+   Capacidades chip, placa, agua = 15, 135 y 103.8 J/K. R_TIM = 0.05 K/W.
+   TIM representa una resistencia sin almacenamiento. UA = 25 (m/0.012)^0.6 W/K.
+   cp = 4178 J/(kg K). Inercia de la bomba = 1.5 s. Potencia = 4 (m/0.012)^3 W.
+   El retardo de la entrada se calcula como 994*6.03e-5/m en segundos.
+   El Switch evalúa t-retardo >= 50 para el único escalón de entrada.
+   Para otro perfil de entrada habría que cambiar la función de tiempo.
+   E1 a los 10 s: 68.48101165 a 63.48101165 °C. Carga fija 350 W.
+   E2 a los 10 s: 350 a 430 W. Entrada 30 °C. Duración E1 y E2 = 80 s.
+   E3: 500 W de 10 a 90 s y entrada de 30 a 33 °C desde 50 s hasta 140 s.
+   85 °C es el umbral de evaluación. El PID no garantiza esa restricción.
+
+PID en kg/s, Tj en °C, Ts=0.5 s, Tf=0.5 s, Tt=5 s.
+   e = Tj - ref.  Kp=0.0065, Ki=0.00078, Kd=0.006.
+   D[k] = 0.5 D[k-1] + Kd/(Tf+Ts) (Tj[k]-Tj[k-1])
+   v = Kp e + I + D. Orden u limitada a ±0.0025 kg/s por muestra y
+   al intervalo [0.004,0.025] kg/s. Caudal inicial e I inicial = 0.012 kg/s.
+   I[k+1] = I[k] + Ts Ki e + (Ts/Tt)(u-v). Derivada sobre la medida.
+   Sintonía por barrido externo de 2310 ternas sobre E1 y E2 (E3 reservado).
+   J = IAE1 + IAE2 + 0.4(ts1+ts2) + 25 b1 + 5 b2 + 0.6(TV1+TV2).
+   b = max(0,ref-Tj) máximo en °C. TV = variación total del mando en g/s.
+   Pesos de diseño empíricos. Se excluyeron los casos sin establecimiento.
+   La carpeta referencia contiene el barrido en g/s, las curvas RK4 y
+   código Python opcional (NumPy). No se requiere Python para Simulink.
+
+Lectura de salidas
+   Los CSV de referencia proceden de RK4 independiente, no de una corrida
+   de Simulink. El iniciador compara Tj contra ellos y avisa sobre 0.03 °C.
+   CSV de Simulink: [tiempo, ref, carga, chip, placa, agua, caudal real,
+   orden, potencia, temperatura de entrada efectiva]. Registro cada 0.05 s.
+   Índices desde 10 s. E3 añade una segunda fila desde 90 s para medir
+   recuperación. Ts_01C_s = permanencia en ±0.10 °C hasta el fin, en tiempo
+   relativo. NaN si no se establece. Tr 10–90 % y Mp porcentual sólo en E1.
+   En E2/E3 leer PicoAbs_C y TiempoPico_s. MSE_5s_C2 usa los últimos 5 s.
+   MSE_C2 usa la ventana completa. SaturacionAlta_s mide el mando al máximo.
+   La comparación entre controladores se hace con la misma planta DLC.
+   El modelo de ventilador del Avance 1 queda separado.
+
+Figuras del informe
+   graficos_DLC.m centraliza el estilo de las tres pruebas al simular.
+   curvas_referencia reproduce el mismo estilo con los CSV de RK4 sin abrir
+   Simulink. iniciar_DLC usa datos registrados al ejecutar el modelo.
+   verificar_PID valida la ley discreta del anexo sobre las cuatro trazas.
+   referencia/repetir_sintonia.py reproduce el barrido y la prueba sin
+   anti-windup. Al ejecutarse sustituye los CSV E1, E2, E3, E3_sin_AW y
+   sintonia en su carpeta. Los resultados de Simulink se guardan aparte.

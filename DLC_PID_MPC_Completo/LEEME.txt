@@ -1,0 +1,27 @@
+MATLAB y Simulink | Refrigeración directa al chip
+Extraer todo en una carpeta nueva con permisos de escritura. En MATLAB abrir
+esa carpeta como Current Folder. Ejecutar uno de los siguientes comandos.
+
+1. PID individual
+   run('Ejecutar_PID.m')
+
+2. MPC individual del grupo
+   run('Ejecutar_MPC.m')
+
+3. Comparación simultánea PID y MPC
+   run('Ejecutar_Comparacion.m')
+
+El PID necesita MATLAB y Simulink. Para MPC y comparación se necesitan
+además Control System Toolbox y Model Predictive Control Toolbox.
+No hace falta Parallel Computing Toolbox.
+
+En R2025b, usar los comandos indicados. El PID y el comparador generan sus
+modelos SLX en simulacion y guardan resultados en carpetas resultados_*.
+Ver simulacion/INICIO.txt para escenarios y verificaciones.
+
+El script individual original Diseno_control_MPC.m simula en MATLAB sin
+abrir el SLX. Ejecutarlo en una sesión limpia, pues usa clear y close all.
+Genera tres PNG en MPC_original y reemplaza esas salidas al repetir la prueba.
+Los PNG originales están separados en figuras_originales. El diagrama original
+Modelo_MPC_DLC.slx fue guardado en R2026a. Para abrirlo usar esa versión
+o posterior tras ejecutar el script MPC. No se necesita para las tres pruebas.
